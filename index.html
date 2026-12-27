@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AeroSense Car Air Monitor</title>
+<meta name="claude:search" content="Paparan 3D projek pemantau kualiti udara kereta di atas dashboard. Ada simulasi situasi CO dan CO2, pandangan pecahan komponen, senarai barang dengan harga dan tujuan projek.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+html,body{margin:0;height:100%;background:#05070b;color:#e9eef6;font:14px/1.5 Sora,system-ui,sans-serif;overflow:hidden}
+#app{display:flex;height:100%}#view{flex:1;position:relative;min-width:0}canvas{display:block;touch-action:none}
+aside{width:320px;overflow:auto;background:#0b0f17;border-left:1px solid #ffffff18;padding:16px;box-sizing:border-box}
+button{font:600 13px Sora,system-ui;color:#e9eef6;background:#121927cc;border:1px solid #ffffff22;border-radius:99px;padding:9px 14px;cursor:pointer;transition:background .35s,color .35s,transform .2s}button:active{transform:scale(.94)}section{animation:f .5s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}}#stat{transition:color .5s}#why{flex-basis:100%;max-width:560px;margin:auto;background:#0b0f17e6;border-radius:14px;padding:8px 12px;font-size:12px;text-align:center;animation:f .5s}
+button.on{background:#2de38c;color:#04150c}
+#bar{position:absolute;bottom:12px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#stat{position:absolute;top:12px;left:12px;right:12px;text-align:center;font-weight:600;text-shadow:0 2px 6px #000}
+h2{font-size:16px;margin:18px 0 6px}p,li{color:#aab6c8}ul{padding-left:18px}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ffffff14;vertical-align:top}td+td{text-align:right;white-space:nowrap;padding-left:8px}small{display:block;color:#7d8aa0}
+#in{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#12304a,#03050a 70%);transition:opacity .8s}
+#in h1{font-size:clamp(40px,8vw,84px);margin:0;font-weight:800;letter-spacing:.04em;background:linear-gradient(90deg,#4aa8ff,#2de3c0,#e8f36a);-webkit-background-clip:text;color:transparent}
+#in button{margin-top:28px;padding:15px 38px;font-size:16px;background:linear-gradient(90deg,#4aa8ff,#2de38c);color:#031018;border:0}
+#in i{width:min(520px,70%);height:3px;background:linear-gradient(90deg,#0000,#4aa8ff,#2de3c0,#e8f36a,#0000);margin:14px}
+@media(max-width:760px){#app{flex-direction:column}aside{width:auto;height:42%;border-left:0}}
+</style></head><body>
+<div id="in"><h1>AeroSense</h1><i></i><div>Pemantau kualiti udara kereta.<br>Nampak apa yang hidung tak boleh kesan.</div><button id="go">Masuk kereta</button></div>
+<div id="app"><div id="view"><div id="stat"></div><div id="bar"><div id="why">Pandu biasa: udara luar masuk, jadi CO2 dan CO kekal rendah. Tekan butang lain untuk penjelasan.</div></div></div>
+<aside><button class="on" data-t="info">Info projek</button> <button data-t="bom">Barang & harga</button> <button data-t="cegah">Cara cegah</button> <button data-t="wayar">Pasang & wayar</button>
+<section id="info"><h2>Tujuan projek</h2><p>Memberi amaran awal kepada pemandu bila udara dalam kabin tak sihat, supaya boleh buka tingkap, matikan enjin atau keluar.</p>
+<h2>Kenapa dicipta</h2><ul><li>Karbon monoksida (CO) tiada warna dan bau. Ekzos yang bocor atau enjin hidup di ruang tertutup boleh membawa maut.</li><li>CO2 naik bila ramai penumpang dan udara dikitar semula, boleh buat mengantuk atau hilang fokus.</li></ul>
+<h2>Cara ia berfungsi</h2><p>Sensor baca CO, CO2, suhu dan kelembapan. ESP32 proses bacaan, skrin papar hijau, kuning atau merah, buzzer bunyi bila bahaya.</p>
+<h2>Had prototaip</h2><p>Nilai di sini simulasi. MQ-7 perlu dipanaskan dan dikalibrasi, jadi ini bukan pengganti pengesan CO yang diperakui.</p></section>
+<section id="cegah" hidden><h2>Kalau rasa pening, loya atau mengantuk luar biasa</h2><p>Berhenti di tempat selamat, matikan enjin, semua keluar ke udara terbuka dan hubungi 999. Jangan tunggu bacaan sensor.</p><h2>Cegah CO</h2><ul><li>Jangan hidupkan enjin dalam garaj atau ruang tertutup, walaupun pintu dibuka sikit.</li><li>Jangan tidur dalam kereta dengan enjin hidup.</li><li>Servis ekzos ikut jadual dan periksa kalau bunyi kuat, berbau atau ada kebocoran.</li><li>Pastikan hujung ekzos tak tersumbat.</li></ul><h2>Cegah CO2 tinggi</h2><ul><li>Guna mod udara luar bila ramai penumpang.</li><li>Dalam jem atau terowong, kitar semula sekejap je, lepas tu tukar balik ke udara luar.</li><li>Buka tingkap sikit atau berehat bila mula mengantuk.</li></ul></section>
+<section id="wayar" hidden><button class="on" onclick="document.getElementById('dia').hidden=false">Lihat gambar rajah</button><h2>Sambungan ke ESP32</h2><table><tr><td>Skrin ILI9341<small>VCC 3V3, GND, LED 3V3</small></td><td>CS 15, RST 4<br>DC 2, MOSI 23<br>SCK 18</td></tr><tr><td>MH-Z19C<small>Vin 5V, GND</small></td><td>TX → 16<br>RX → 17</td></tr><tr><td>MQ-7<small>VCC 5V, GND. AO → 10k → pin 34, dan pin 34 → 15k → GND</small></td><td>34</td></tr><tr><td>DHT22<small>VCC 3V3, GND</small></td><td>27</td></tr><tr><td>WS2812B<small>5V, GND, perintang 330Ω pada DIN</small></td><td>13</td></tr><tr><td>Buzzer modul 3V<small>VCC 3V3, GND</small></td><td>25</td></tr></table><p>Semua GND mesti bercantum. Guna adapter 5V 2A. Cabut kuasa masa sambung wayar.</p><h2>Letak kat mana</h2><ul><li>Tengah dashboard, rendah, tak halang pandangan jalan.</li><li>Jangan letak atas penutup airbag.</li><li>Lubang sensor jauh dari angin aircond dan cahaya matahari terus.</li></ul><h2>Sorok wayar</h2><ul><li>Dalam unit: ikat kemas dan lekatkan atas PCB.</li><li>Dalam kereta: satu kabel USB saja keluar dari belakang unit, selit di celah dashboard, turun tepi konsol tengah ke soket 12V.</li><li>Jauhkan dari pedal, gear, stereng dan airbag. Jangan tap kotak fius tanpa juruteknik.</li></ul><p>Kereta parking panas sangat. Guna casing PETG atau ASA dan elakkan bateri litium.</p></section>
+<section id="bom" hidden><h2>Barang untuk satu unit</h2><table id="tb"></table><p>Harga anggaran, belum termasuk pos. Hanya MH-Z19C berdasarkan senarai jualan online (Fruugo Malaysia); yang lain anggaran aku. Semak di kedai sebelum beli.</p><p>Alatan kalau belum ada: solder, multimeter, Arduino IDE (percuma).</p></section></aside></div>
+<div id="dia" hidden style="position:fixed;inset:0;z-index:4;background:#05070bfa;overflow:auto;padding:16px"><button onclick="this.parentNode.hidden=true">Tutup</button><h2>Gambar rajah wayar</h2><p>Merah 5V, oren 3V3, simbol ⏚ ialah GND, zigzag ialah perintang.</p><svg id="w" viewBox="0 0 800 500" style="width:100%;max-width:900px;min-width:600px"></svg><h2>Lokasi dalam kereta (pandangan atas, stereng kanan)</h2><svg viewBox="0 0 800 360" style="width:100%;max-width:900px;min-width:600px;font:600 16px system-ui" fill="#e9eef6"><rect x="150" y="10" width="500" height="340" rx="90" fill="#121927" stroke="#8fa3c0" stroke-width="3"/><path d="M190 80Q400 35 610 80" fill="none" stroke="#6ab7ff" stroke-width="8"/><rect x="180" y="95" width="440" height="45" rx="12" fill="#2a303a"/><circle cx="530" cy="165" r="34" fill="none" stroke="#aab6c8" stroke-width="9"/><rect x="360" y="140" width="80" height="150" rx="10" fill="#232b38"/><path d="M400 125V235" stroke="#ffd426" stroke-width="5" stroke-dasharray="9 6"/><rect x="370" y="101" width="60" height="26" rx="5" fill="#2de38c"/><circle cx="400" cy="245" r="12" fill="#ffd426"/><text x="10" y="60">Unit: tengah dashboard</text><path d="M180 68L370 110" stroke="#2de38c"/><text x="10" y="250">Soket 12V + adapter USB</text><path d="M215 245H388" stroke="#ffd426"/><text x="663" y="170">Kabel USB ikut</text><text x="663" y="190">tepi konsol</text><path d="M660 180L402 185" stroke="#ffd426" opacity=".5"/><text x="663" y="60">Cermin depan</text><text x="185" y="122" font-size="13">airbag penumpang: jangan letak</text></svg></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const bom=[['ESP32 DevKit','Otak sistem',25],['Skrin TFT 2.8" ILI9341','Paparan warna',35],['MH-Z19C (NDIR)','Sensor CO2',159],['MQ-7','Sensor CO, guna pembahagi voltan',8],['DHT22','Suhu dan kelembapan',14],['LED WS2812B','Lampu status',8],['Buzzer','Amaran bunyi',2],['Adapter USB kereta + kabel','Kuasa 5V',15],['PCB, wayar, perintang','Sambungan',15],['Casing cetak 3D','Badan unit',30],['Pad anti-slip','Lekat atas dashboard',5]];
+$('tb').innerHTML=bom.map(([n,d,p])=>`<tr><td>${n}<small>${d}</small></td><td>RM${p}</td></tr>`).join('')+`<tr><td><b>Jumlah anggaran</b></td><td><b>RM${bom.reduce((a,b)=>a+b[2],0)}</b></td></tr>`;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(c=>{c.classList.toggle('on',c==b);$(c.dataset.t).hidden=c!=b})});
+{let o='';const T=(x,y,s,c='#e9eef6',z=14,a='middle')=>o+=`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" text-anchor="${a}" font-family="system-ui" font-weight="600">${s}</text>`,P=(d,c,w=3)=>o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`,B=(x,y,w,h,c)=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" stroke="#ffffff55"/>`,zig=(x,y)=>`H${x}l5 -8l10 16l10 -16l10 16l10 -16l5 8`;
+B(320,20,160,460,'#14463a');T(400,250,'ESP32','#fff',22);
+const mod=(x,y,h,n,v)=>{B(x,y,170,h,'#1b2435');T(x+85,y+22,n,'#fff',15);T(x+55,y+h-10,v,v=='5V'?'#ff6060':'#ffa53b');T(x+120,y+h-10,'⏚ GND','#aab6c8')};
+const wire=(right,y,lab,pin,c,res)=>{const a=right?630:170,b=right?480:320;P(res?(right?`M${b} ${y}${zig(520,y)}H${a}`:`M${a} ${y}${zig(220,y)}H${b}`):`M${a} ${y}H${b}`,c);T(right?620:180,y-6,lab,c,12,right?'end':'start');T(right?470:330,y+5,pin,'#fff',13,right?'end':'start')};
+mod(0,20,190,'Skrin TFT','3V3');[['CS',15],['RST',4],['DC',2],['MOSI',23],['SCK',18]].forEach(([l,p],i)=>wire(0,62+i*25,l,p,['#4aa8ff','#b48cff','#f4ef4a','#2de38c','#ff8fd0'][i]));
+mod(0,230,110,'MH-Z19C (CO2)','5V');wire(0,270,'TX',16,'#2de38c');wire(0,300,'RX',17,'#4aa8ff');
+mod(0,370,110,'MQ-7 (CO)','5V');wire(0,410,'AO',34,'#f4ef4a',1);T(240,396,'10k','#fff',12);P('M290 410v12l8 5l-16 8l16 8l-16 8l8 5v10','#f4ef4a');T(265,450,'15k','#fff',12);T(290,478,'⏚','#aab6c8',18);
+mod(630,20,100,'DHT22','3V3');wire(1,75,'DATA',27,'#2de38c');
+mod(630,190,100,'LED WS2812B','5V');wire(1,245,'DIN',13,'#b48cff',1);T(540,228,'330Ω','#fff',12);
+mod(630,370,100,'Buzzer','3V3');wire(1,425,'SIG',25,'#4aa8ff');
+$('w').innerHTML=o}
+let ac;$('go').onclick=()=>{try{ac=new AudioContext()}catch(e){}$('in').style.opacity=0;setTimeout(()=>$('in').remove(),800)};
+// situasi: sasaran CO, CO2, suhu, lembap
+const scen={'Pandu biasa':[2,640,24,55],'4 orang, kitar semula':[4,2400,27,68],'Jem teruk':[18,1300,28,62],'Enjin hidup dalam garaj':[120,1900,32,60],'Buka tingkap':[1,450,30,70]};
+let cur='Pandu biasa',tgt=scen['Pandu biasa'],val=[...tgt],explode=false,ex=0,camGo=null;
+const why={'Pandu biasa':'Udara luar masuk, jadi CO2 dan CO kekal rendah.','4 orang, kitar semula':'Empat orang hembus CO2 dan aircond mod kitar semula tak bawa masuk udara luar, jadi ia terkumpul ikut minit (simulasi dipercepatkan). Dalam mod udara luar, naiknya jauh lebih sikit.','Jem teruk':'Ekzos kenderaan sekeliling boleh masuk kabin, jadi CO naik. Guna kitar semula sekejap, kemudian tukar balik.','Enjin hidup dalam garaj':'Ekzos sendiri terperangkap, CO naik ke tahap bahaya. Matikan enjin, keluar dan hubungi 999 kalau rasa tak sihat.','Buka tingkap':'Udara segar cairkan CO2 dan CO, jadi bacaan turun beransur.'};
+for(const n of [...Object.keys(scen),'Pecahkan komponen']){const b=document.createElement('button');b.textContent=n;if(n=='Pandu biasa')b.className='on';
+ b.onclick=()=>{if(scen[n]){tgt=scen[n];cur=n;$('why').textContent=why[n];[...$('bar').children].forEach(c=>{if(scen[c.textContent])c.classList.toggle('on',c==b)})}else{explode=!explode;b.classList.toggle('on',explode);camGo=new THREE.Vector3(...(explode?[9,4.5,7]:[1.8,2.7,8.8]))}};$('bar').append(b)}
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;$('view').prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.1,100);C.position.set(1.8,2.7,8.8);
+const O=new THREE.OrbitControls(C,R.domElement);O.target.set(0,1,0);O.minDistance=6;O.maxDistance=18;O.maxPolarAngle=1.55;O.minAzimuthAngle=-1.1;O.maxAzimuthAngle=1.1;O.enablePan=false;
+S.add(new THREE.HemisphereLight(0xbcd4ff,0x201a14,.8));const sun=new THREE.DirectionalLight(0xfff1dd,1);sun.position.set(3,7,4);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});S.add(sun);
+const mat=(c,r=.6,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function add(g,m,x=0,y=0,z=0,p=S){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.userData=c;return t}
+// jalan di luar cermin
+const road=tex(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d8fc4');g.addColorStop(.6,'#f0c999');g.addColorStop(.61,'#33402f');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#2b2e33';x.beginPath();x.moveTo(470,312);x.lineTo(554,312);x.lineTo(900,512);x.lineTo(124,512);x.fill();x.fillStyle='#eee';for(let i=0;i<5;i++)x.fillRect(508-i,330+i*i*9,8+i*3,8+i*6);x.fillStyle='#1f2b22';for(let i=0;i<60;i++){x.beginPath();x.arc(i*173%w,305,8+i*7%22,0,7);x.fill()}});
+add(new THREE.PlaneGeometry(36,18),new THREE.MeshBasicMaterial({map:road}),0,4,-9);
+// dashboard, tiang, lubang angin, stereng
+const grain=tex(256,256,(x)=>{x.fillStyle='#777';x.fillRect(0,0,256,256);for(let i=0;i<6000;i++){x.fillStyle=i%2?'#999':'#555';x.fillRect(Math.random()*256,Math.random()*256,2,2)}});grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(8,3);
+const dash=mat(0x25282e,.85);dash.bumpMap=grain;dash.bumpScale=.02;
+add(new THREE.BoxGeometry(18,.6,6),dash,0,-.45,0);const lip=add(new THREE.CylinderGeometry(.55,.55,18,32),dash,0,-.7,3);lip.rotation.z=Math.PI/2;
+add(new THREE.BoxGeometry(18,2.4,.5),mat(0x14161a),0,-2,2.6);
+for(const s of[-1,1]){const p=add(new THREE.BoxGeometry(.6,10,.4),mat(0x0d0f12),s*8,3,-2.5);p.rotation.z=s*.45;for(let i=0;i<4;i++)add(new THREE.BoxGeometry(2,.07,.15),mat(0x8b929c,.3,.9),s*5.5,-1.3-i*.2,2.9)}
+add(new THREE.TorusGeometry(2.2,.22,20,80),mat(0x0e0f11,.7),-4.6,-2.3,4).rotation.x=-.35;
+// unit monitor
+const unit=new THREE.Group();unit.position.y=-.1;S.add(unit);
+function prof(k){const s=new THREE.Shape();s.moveTo(-3*k,0);s.lineTo(3*k,0);s.quadraticCurveTo(3.1*k,.1,2.95*k,.45);s.lineTo(2.35*k,2.3*k);s.quadraticCurveTo(2.2*k,2.6*k,1.85*k,2.6*k);s.lineTo(-1.85*k,2.6*k);s.quadraticCurveTo(-2.2*k,2.6*k,-2.35*k,2.3*k);s.lineTo(-2.95*k,.45);s.quadraticCurveTo(-3.1*k,.1,-3*k,0);return s}
+const ext=(sh,d)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:4,curveSegments:16});
+const parts=[];const part=z=>{const g=new THREE.Group();g.userData.z=z;unit.add(g);parts.push(g);return g};
+const back=part(-2.2),pcb=part(-.9),front=part(0),screen=part(1.3),glass=part(2.3);
+add(ext(prof(1),.8),mat(0x23262d,.4,.5),0,0,-.6,back);for(let i=0;i<8;i++)add(new THREE.BoxGeometry(.08,.6,.05),mat(0x050506),-1+i*.28,1.4,-.7,back);
+add(new THREE.BoxGeometry(4.2,1.7,.08),mat(0x116149,.5),0,1.25,.3,pcb);add(new THREE.BoxGeometry(.8,.8,.1),mat(0x111111),-.5,1.3,.38,pcb);
+for(const x of[.8,1.55]){add(new THREE.CylinderGeometry(.3,.3,.14,24),mat(0xc9ced6,.25,.9),x,1.3,.39,pcb).rotation.x=Math.PI/2}
+add(new THREE.BoxGeometry(.6,.35,.14),mat(0xe8e2cf),-1.6,1.3,.4,pcb);
+const hole=prof(.91);const rim=prof(1);rim.holes.push(new THREE.Path(hole.getPoints(20).map(p=>new THREE.Vector2(p.x,p.y+.15))));
+add(ext(rim,.55),mat(0x15171c,.35,.6),0,0,.2,front);add(new THREE.BoxGeometry(6.5,.12,1.9),mat(0x0b0c0f,.9),0,-.07,.1,front);
+const led=tex(256,8,(x)=>{const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#3b6bff');g.addColorStop(.55,'#27f0d0');g.addColorStop(1,'#f4ef4a');x.fillStyle=g;x.fillRect(0,0,256,8)});
+const ledM=new THREE.MeshBasicMaterial({map:led});add(new THREE.BoxGeometry(5.2,.07,.05),ledM,0,.11,.86,front);
+const ui=tex(1024,460,()=>{});ui.anisotropy=8;
+const sg=new THREE.ShapeGeometry(prof(.9),20),uv=sg.attributes.uv,pos=sg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pos.getX(i)+2.75)/5.5,pos.getY(i)/2.34);
+add(sg,new THREE.MeshBasicMaterial({map:ui}),0,.17,.55,screen);
+add(sg,new THREE.MeshPhysicalMaterial({color:0x99bbff,transparent:true,opacity:.07,roughness:.05}),0,.17,.72,glass);
+const lvl=(v,a,b)=>v<a?['Baik','#2bea4a']:v<b?['Sederhana','#ffd426']:['Bahaya','#ff4040'];
+function paint(){const x=ui.userData.getContext('2d'),[co,co2,t,h]=val.map(Math.round),a=lvl(co,9,35),b=lvl(co2,1000,2000),worst=a[0]=='Bahaya'||b[0]=='Bahaya'?['Bahaya','#ff4040']:a[0]=='Baik'&&b[0]=='Baik'?a:['Sederhana','#ffd426'];
+ x.fillStyle='#030a14';x.fillRect(0,0,1024,460);x.textAlign='center';const T=(s,a,b,z,c='#fff')=>{x.fillStyle=c;x.font=`700 ${z}px Sora,system-ui`;x.fillText(s,a,b)};
+ T('AeroSense',512,62,36);
+ [[290,'CO',co,100,a],[580,'CO2',co2,3000,b]].forEach(([cx,n,v,max,l])=>{x.lineWidth=20;x.lineCap='round';[['#1c2a3a',1],[l[1],Math.min(1,v/max)]].forEach(([c,f])=>{x.strokeStyle=c;x.beginPath();x.arc(cx,230,120,2.36,2.36+4.71*f);x.stroke()});T(n,cx,185,34);T(v,cx,268,78);T('ppm',cx,310,28);x.fillStyle=l[1];x.beginPath();x.roundRect?x.roundRect(cx-100,350,200,52,26):x.rect(cx-100,350,200,52);x.fill();T(l[0],cx,387,30,'#04120a')});
+ T(t+' °C',815,175,48);T(h+' %',815,255,48);T('Udara',815,330,28,'#9fb0c8');T(worst[0],815,378,44,worst[1]);ui.needsUpdate=true;
+ $('stat').textContent={Baik:'Udara kabin baik',Sederhana:'Buka tingkap atau guna udara luar',Bahaya:a[0]=='Bahaya'?'BAHAYA: buka tingkap, matikan enjin, keluar dari kereta':'CO2 tinggi: tukar ke udara luar atau buka tingkap'}[worst[0]];$('stat').style.color=worst[1];ledM.color.set(worst[0]=='Bahaya'?'#ff3030':'#ffffff');return worst[0]}
+// detail model
+for(const x of[-.5,0,.5])add(new THREE.CylinderGeometry(.13,.13,.09,20),mat(0xaeb6c2,.3,.9),x,2.72,.45,front);
+for(const[x,y]of[[-2.75,.2],[2.75,.2],[-2.02,2.45],[2.02,2.45]])add(new THREE.SphereGeometry(.07,12,8),mat(0xd5d9df,.2,1),x,y,.84,front);
+for(const s of[-1,1])for(let i=0;i<5;i++){add(new THREE.BoxGeometry(.5,.06,.6),mat(0x020203),s*(2.83-i*.13),.55+i*.28,-.2,back)}
+add(new THREE.BoxGeometry(.7,.28,.08),mat(0xc9ced6,.3,1),1.8,.5,-.72,back);add(new THREE.BoxGeometry(.5,.14,.1),mat(0x050505),1.8,.5,-.74,back);
+for(let i=0;i<14;i++){add(new THREE.BoxGeometry(.18,.1,.07),mat(0x0c0d10),-1.8+(i%7)*.32,.65+(i>6)*1.25,.37,pcb);add(new THREE.BoxGeometry(.06,.14,.08),mat(0xe0b040,.3,1),-1.7+i*.26,.48,.37,pcb)}
+const labels=[[back,'Casing belakang + port USB',3],[pcb,'ESP32 + sensor',2.4],[front,'Bezel + LED',1.8],[screen,'Skrin TFT',1.2],[glass,'Kaca pelindung',.6]].map(([p,s,y])=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(512,64,x=>{x.fillStyle='#061a2ee6';x.fillRect(0,0,512,64);x.fillStyle='#fff';x.font='600 34px system-ui';x.textAlign='center';x.fillText(s,256,44)}),depthTest:false}));sp.scale.set(2.6,.33,1);sp.position.set(-3.6,y,.3);p.add(sp);return sp});
+// kabin (layer 1) untuk kamera kedua
+const cab=new THREE.Group();S.add(cab);const box=(w,h,d,c,x,y,z,p=cab)=>add(new THREE.BoxGeometry(w,h,d),mat(c,.8),x,y,z,p);
+const people=[[2,4,0x2f6fd0],[-2,4,0xd0483a],[2,6.8,0x2f9e62],[-2,6.8,0xd99a20]].map(([x,z,c])=>{box(2.3,3,.4,0x2a2f38,x,.2,z+.7);const p=new THREE.Group();cab.add(p);add(new THREE.CylinderGeometry(.55,.75,1.7,20),mat(c),x,.8,z,p);add(new THREE.SphereGeometry(.52,24,18),mat(0xc68a63),x,2.15,z,p);add(new THREE.SphereGeometry(.55,24,12,0,7,0,1.25),mat(0x17100c),x,2.2,z+.04,p);for(const s of[-1,1]){add(new THREE.SphereGeometry(.06,8,8),mat(0x111111),x+s*.18,2.2,z-.49,p);box(.24,.24,1.3,c,x+s*.62,.8,z-.55,p)}return p});
+box(10,.3,9,0x15171b,0,-1.4,6);box(9.6,4.6,.2,0x6f95bd,0,1.4,9.4);box(9.8,2,.3,0x20242b,0,0,9.1);
+const panes=[-1,1].map(s=>{box(.3,2.8,7,0x333a45,s*4.7,-.1,6);box(.34,.2,7,0x0d0f12,s*4.7,3.35,6);for(const z of[2.6,5.6,9])box(.34,2.1,.2,0x0d0f12,s*4.7,2.3,z);const g=box(.08,2,6.3,0x8fd0ff,s*4.62,2.3,5.8);g.material.transparent=true;g.material.opacity=.55;return g});
+cab.traverse(o=>o.layers.set(1));S.children.forEach(o=>o.isLight&&o.layers.enable(1));
+const C2=new THREE.PerspectiveCamera(52,1.6,.1,60);C2.position.set(0,5.4,-2);C2.lookAt(0,.8,5.5);C2.layers.set(1);
+const tag=document.createElement('div');tag.style.cssText='position:absolute;left:12px;top:44px;font:600 12px system-ui;background:#000a;padding:3px 8px;border-radius:8px';$('view').append(tag);
+const haze=document.createElement('div');haze.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 60%,#0000 20%,#9a948c);opacity:0;transition:opacity 2s';$('view').append(haze);
+// keadaan jalan
+function car(x,px,y,k,c){x.fillStyle=c;x.fillRect(px-42*k,y-42*k,84*k,34*k);x.fillStyle='#1c2530';x.fillRect(px-30*k,y-64*k,60*k,24*k);x.fillStyle='#ff2a20';x.fillRect(px-37*k,y-34*k,14*k,8*k);x.fillRect(px+23*k,y-34*k,14*k,8*k);x.fillStyle='#090909';x.fillRect(px-40*k,y-10*k,17*k,13*k);x.fillRect(px+23*k,y-10*k,17*k,13*k)}
+function puff(x,px,py,r,a){const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(150,145,138,${a})`);g.addColorStop(1,'rgba(150,145,138,0)');x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}
+function world(t){const x=road.userData.getContext('2d'),jam=cur=='Jem teruk',gar=cur=='Enjin hidup dalam garaj';
+ if(gar){x.fillStyle='#77736c';x.fillRect(0,0,1024,512);x.fillStyle='#50545a';x.fillRect(280,120,464,240);x.fillStyle='#3a3e43';for(let i=0;i<9;i++)x.fillRect(280,130+i*26,464,5);x.fillStyle='#6b4c30';for(const px of[200,750])for(let i=0;i<4;i++){x.fillRect(px,190+i*48,75,7);x.fillRect(px+10,160+i*48,30,30)}x.fillStyle='#35332f';x.fillRect(0,360,1024,152)}
+ else{const g=x.createLinearGradient(0,0,0,260);g.addColorStop(0,jam?'#8b8f96':'#5f9bd8');g.addColorStop(1,jam?'#d3bda2':'#d9efff');x.fillStyle=g;x.fillRect(0,0,1024,260);
+  for(let i=0;i<22;i++){const h=30+i*47%80,px=i*48;x.fillStyle=i%2?'#667588':'#7f8b99';x.fillRect(px,260-h,42,h);x.fillStyle='#f7e7a8';for(let j=8;j<h-8;j+=16)x.fillRect(px+8,260-h+j,8,6)}
+  x.fillStyle='#4d7a43';x.fillRect(0,260,1024,252);x.fillStyle='#3a3d42';x.beginPath();x.moveTo(452,260);x.lineTo(572,260);x.lineTo(1000,512);x.lineTo(24,512);x.fill();
+  const m=jam?0:t*.6;for(let i=0;i<7;i++){const d=((i/7+m)%1)**2;x.fillStyle='#fff';for(const s of[-1,1])x.fillRect(512+s*(20+d*150),262+d*245,2+d*9,4+d*34);x.fillStyle='#2f5d2c';for(const s of[-1,1]){x.beginPath();x.arc(512+s*(90+d*470),262+d*120-20*d,6+d*40,0,7);x.fill()}}
+  if(jam){for(const[l,d]of[[0,.05],[-1,.12],[1,.18],[0,.3],[-1,.45],[1,.55]]){const y=275+d*220,px=512+l*(45+d*260),k=.45+d*1.5;car(x,px,y,k,['#c9ced6','#b73a32','#2e5fa8'][(l+4)%3]);for(let j=0;j<3;j++){const f=(t*.5+j/3+d)%1;puff(x,px-35*k-f*30,y-f*70*k,(12+f*45)*k,.55*(1-f))}}}
+  else car(x,512+Math.sin(t)*6,300,.6,'#c9ced6')}
+ if(gar||jam)for(let i=0;i<14;i++){const f=(t*.08+i/14)%1;puff(x,(i*173)%1024,430-f*250,60+f*110,gar?.6:.28)}
+ road.needsUpdate=true}
+function size(){const v=$('view'),w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.fov=w<h*1.3?52:38;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let tick=0,alarm=0,last=performance.now(),state='Baik';O.enableDamping=true;O.dampingFactor=.07;O.rotateSpeed=.6;O.addEventListener('start',()=>camGo=null);
+R.setAnimationLoop(t=>{const d=Math.min(.05,(t-last)/1000);last=t;val=val.map((v,i)=>v+(tgt[i]-v)*(1-Math.exp(-d*.8)));if(camGo){C.position.lerp(camGo,1-Math.exp(-d*3));if(C.position.distanceTo(camGo)<.02)camGo=null}
+ ex+=((explode?1:0)-ex)*(1-Math.exp(-d*3.5));parts.forEach(p=>p.position.z=p.userData.z*ex*1.3);
+ if((tick-=d)<0){tick=.05;state=paint()}
+ if((alarm-=d)<0&&state=='Bahaya'&&ac){alarm=.45;const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.05;o.frequency.value=1400;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}
+ O.update();world(t/1000);
+ const n4=cur.startsWith('4'),open=cur=='Buka tingkap';people.forEach((p,i)=>p.visible=!i||n4);panes.forEach(g=>g.position.y+=((open?.1:2.3)-g.position.y)*(1-Math.exp(-d*1.8)));
+ tag.textContent='Kamera kabin: '+(n4?'4 orang':'pemandu sahaja')+(open?', tingkap turun':', tingkap tutup');haze.style.opacity=cur=='Jem teruk'?.35:cur.startsWith('Enjin')?.75:0;labels.forEach(l=>l.visible=ex>.6);
+ const W=$('view').clientWidth,H=$('view').clientHeight,w=Math.min(270,W*.42),h=w/1.6;R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(S,C);
+ R.setScissorTest(true);R.setViewport(12,H-h-68,w,h);R.setScissor(12,H-h-68,w,h);R.setClearColor(0x0b0f17);R.render(S,C2);R.setClearColor(0)});
+</script></body></html>
